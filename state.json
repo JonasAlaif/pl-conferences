@@ -1,6 +1,6 @@
 {
-  "last_run": "2026-11-19T11:29:20.068945986Z",
-  "run_count": 45,
+  "last_run": "2026-11-23T12:12:29.116804615Z",
+  "run_count": 46,
   "last_run_codes": [
     "E010"
   ],
@@ -33,13 +33,13 @@
       "note": "re-checking stored page https://conferences.i-cav.org/2027/; 5 candidate link(s) for the call for papers of the CAV track of CAV 2027; looking for the submission site on https://conferences.i-cav.org/2027/cfp/"
     },
     "CAV/CAV/2027/volunteer": {
-      "last_attempt": "2026-11-02T10:54:48.789668754Z",
-      "attempts": 5,
+      "last_attempt": "2026-11-23T12:11:59.037604009Z",
+      "attempts": 6,
       "outcome": "not_found",
-      "consecutive_failures": 5,
+      "consecutive_failures": 6,
       "backend": "ddg-html",
       "codes": [],
-      "note": ""
+      "note": "model found no plausible search hit; trying them in the engine's order; https://www.cavavolunteer.org/cava is not about CAV 2027; https://cavscare.org/champions/ is not about CAV 2027"
     },
     "ETAPS/ESOP/2026/cfp": {
       "last_attempt": "2026-09-16T02:37:10.270527567Z",
@@ -60,10 +60,10 @@
       "note": "re-checking stored page https://etaps.org/2027/cfp/; 3 candidate link(s) for the call for papers of the ESOP track of ETAPS 2027; looking for the submission site on https://etaps.org/2027/esop; submission site https://esop27.hotcrp.com/ taken from https://etaps.org/2027/esop"
     },
     "ETAPS/ESOP/2027/volunteer": {
-      "last_attempt": "2026-11-02T10:54:23.490103532Z",
-      "attempts": 5,
+      "last_attempt": "2026-11-23T12:11:52.038100456Z",
+      "attempts": 6,
       "outcome": "not_found",
-      "consecutive_failures": 5,
+      "consecutive_failures": 6,
       "backend": "ddg-html",
       "codes": [],
       "note": ""
@@ -116,13 +116,13 @@
       "note": "re-checking stored page https://icfp27.sigplan.org/; 2 candidate link(s) for the call for papers of the ICFP track of ICFP 2027; looking for the submission site on https://icfp27.sigplan.org/track/icfp-2027-icfp-papers; submission site https://icfp27.hotcrp.com taken from https://icfp27.sigplan.org/track/icfp-2027-icfp-papers"
     },
     "ICFP/ICFP/2027/volunteer": {
-      "last_attempt": "2026-11-02T10:54:42.204143191Z",
-      "attempts": 5,
+      "last_attempt": "2026-11-23T12:11:53.253772701Z",
+      "attempts": 6,
       "outcome": "not_found",
-      "consecutive_failures": 5,
+      "consecutive_failures": 6,
       "backend": "ddg-html",
       "codes": [],
-      "note": "model found no plausible search hit; trying them in the engine's order; https://icfp26.sigplan.org/track/icfp-2026-icfp-volunteers is not about ICFP 2027; https://icfp26.sigplan.org/ is not about ICFP 2027"
+      "note": "3 candidate link(s) for the page explaining how students apply to be student volunteers at ICFP 2027; following link https://icfp27.sigplan.org/profile/martlubbers; following link https://icfp27.sigplan.org/profile/darshalshetty; following link https://icfp27.sigplan.org/signup"
     },
     "LICS/LICS/2026/cfp": {
       "last_attempt": "2026-09-16T12:54:07.626060810Z",
@@ -143,10 +143,10 @@
       "note": "re-checking stored page https://lics.siglog.org/lics27/; https://lics.siglog.org/lics27/ has the conference dates but no deadlines yet; 1 candidate link(s) for the call for papers or important dates of the LICS track of LICS 2027; following link https://lics.siglog.org/lics27/cfp.php; validation failed: round 1 submission_deadline_as_written \"21 January 2027\" is not in the same entry as \"Submission deadlines are firm; late submissions will not be considered.\"; the date belongs to a different line of the page. Use the date written next to \"Submission deadlines are firm; late submissions will not be considered.\"; validation failed again: round 1 submission_deadline_as_written \"21 January 2027\" is not in the same entry as \"Papers must be submitted through HotCRP by the submission deadline.\"; the date belongs to a different line of the page. Use the date written next to \"Papers must be submitted through HotCRP by the submission deadline.\"; stored page yields no deadlines; searching; 1 candidate link(s) for the call for papers of the LICS track of LICS 2027; looking for the submission site on https://www.conferences-computer.science/lics/2027/cfp/LiCS-2027.txt"
     },
     "LICS/LICS/2027/volunteer": {
-      "last_attempt": "2026-11-02T10:53:59.944589017Z",
-      "attempts": 4,
+      "last_attempt": "2026-11-23T12:11:55.062498110Z",
+      "attempts": 5,
       "outcome": "not_found",
-      "consecutive_failures": 4,
+      "consecutive_failures": 5,
       "backend": "ddg-html",
       "codes": [],
       "note": ""
@@ -179,13 +179,13 @@
       "note": "re-checking stored page https://pldi27.sigplan.org/; validation failed: round 1 author_response_start 2027-02-16 is before an earlier date 2027-04-15; validation failed again: round 1 author_response_start 2027-02-16 is before an earlier date 2027-04-15; stored page yields no deadlines; searching"
     },
     "PLDI/PLDI/2027/volunteer": {
-      "last_attempt": "2026-11-02T10:54:22.521399460Z",
-      "attempts": 5,
+      "last_attempt": "2026-11-23T12:11:55.305007402Z",
+      "attempts": 6,
       "outcome": "not_found",
-      "consecutive_failures": 5,
+      "consecutive_failures": 6,
       "backend": "ddg-html",
       "codes": [],
-      "note": "https://pldi26.sigplan.org/ is not about PLDI 2027; 2 candidate link(s) for the page explaining how students apply to be student volunteers at PLDI 2027; following link https://pldi27.sigplan.org/profile/hongyuchen; https://pldi27.sigplan.org/profile/hongyuchen is not about PLDI 2027; following link https://pldi27.sigplan.org/profile/andrewfox; https://pldi27.sigplan.org/profile/andrewfox is not about PLDI 2027"
+      "note": ""
     },
     "POPL/POPL/2026/cfp": {
       "last_attempt": "2026-09-15T22:53:22.297148035Z",
@@ -253,13 +253,15 @@
       "note": "re-checking stored page https://conf.researchr.org/track/splash-2027/splashoopsla2027; validation failed: round 2 notification 2027-07-30 is not the first decision after the author response: between the author response and that date the page lists \"Fri 2 Jul 2027 / Author Notification (Round 2)\". Use that entry's date as the notification (quote it), unless it is not a decision sent to authors"
     },
     "SPLASH/OOPSLA/2027/volunteer": {
-      "last_attempt": "2026-11-02T10:54:22.077050376Z",
-      "attempts": 5,
+      "last_attempt": "2026-11-23T12:12:29.116804615Z",
+      "attempts": 6,
       "outcome": "not_found",
-      "consecutive_failures": 3,
+      "consecutive_failures": 4,
       "backend": "ddg-html",
-      "codes": [],
-      "note": "model found no plausible search hit; trying them in the engine's order; https://www.stanfordesp.org/ is not about SPLASH 2027 (OOPSLA); https://solarsplash.com/2027-teams/ is not about SPLASH 2027 (OOPSLA); https://www.stanfordesp.org/getinvolved/volunteer.html is not about SPLASH 2027 (OOPSLA)"
+      "codes": [
+        "E009"
+      ],
+      "note": "model found no plausible search hit; trying them in the engine's order; https://splashforward.org/student-volunteer-opportunities/ is not about SPLASH 2027 (OOPSLA); https://splashe14.com/volunteers/ is not about SPLASH 2027 (OOPSLA)"
     }
   }
 }

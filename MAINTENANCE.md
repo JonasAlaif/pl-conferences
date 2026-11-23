@@ -2,18 +2,30 @@
 
 This file is regenerated on every run from `state.json`. Each code marks a fallback path that worked but suggests the primary mechanism needs a look. Codes disappear once the primary path works again.
 
-Last run: 2026-11-19 11:29 UTC
+Last run: 2026-11-23 12:12 UTC
+
+## E009
+
+The page's TLS certificate was invalid and was ignored. Check whether the conference site moved; the source URL is in the JSON next to the calendar.
+
+- `SPLASH/OOPSLA/2027/volunteer` (last seen 2026-11-23)
 
 ## E010
 
 The Ollama registry now serves a different build for the pinned model tag (manifest digest changed). Re-run the accuracy harness (`cargo test --test live -- --ignored`) and update `MODEL_DIGEST` in `.github/workflows/scrape.yml` if results are still good.
 
-- `(workflow)` (last seen 2026-11-19)
+- `(workflow)` (last seen 2026-11-23)
 
 ## Recent outcomes
 
 | Conference-year | Outcome | Attempts | Last attempt | Note |
 |---|---|---|---|---|
+| `SPLASH/OOPSLA/2027/volunteer` | notfound | 6 | 2026-11-23 | model found no plausible search hit; trying them in the engine's order; https://splashforward.org/student-volunteer-opportunities/ is not about SPLASH 2027 (OOPSLA); https://splashe14.com/volunteers/ is not about SPLASH 2027 (OOPSLA) |
+| `CAV/CAV/2027/volunteer` | notfound | 6 | 2026-11-23 | model found no plausible search hit; trying them in the engine's order; https://www.cavavolunteer.org/cava is not about CAV 2027; https://cavscare.org/champions/ is not about CAV 2027 |
+| `PLDI/PLDI/2027/volunteer` | notfound | 6 | 2026-11-23 |  |
+| `LICS/LICS/2027/volunteer` | notfound | 5 | 2026-11-23 |  |
+| `ICFP/ICFP/2027/volunteer` | notfound | 6 | 2026-11-23 | 3 candidate link(s) for the page explaining how students apply to be student volunteers at ICFP 2027; following link https://icfp27.sigplan.org/profile/martlubbers; following link https://icfp27.sigplan.org/profile/darshalshetty; following link https://icfp27.sigplan.org/signup |
+| `ETAPS/ESOP/2027/volunteer` | notfound | 6 | 2026-11-23 |  |
 | `ETAPS/ESOP/2027/cfp` | ok | 10 | 2026-11-19 | re-checking stored page https://etaps.org/2027/cfp/; 3 candidate link(s) for the call for papers of the ESOP track of ETAPS 2027; looking for the submission site on https://etaps.org/2027/esop; submission site https://esop27.hotcrp.com/ taken from https://etaps.org/2027/esop |
 | `ETAPS/TACAS/2027/cfp` | ok | 5 | 2026-11-19 | re-checking stored page https://etaps.org/2027/cfp/; 1 candidate link(s) for the call for papers of the TACAS track of ETAPS 2027; looking for the submission site on https://etaps.org/2027/tacas; https://etaps.org/2027/conferences/tacas/ is not about ETAPS 2027 (TACAS) |
 | `ICFP/ICFP/2027/cfp` | ok | 10 | 2026-11-19 | re-checking stored page https://icfp27.sigplan.org/; 2 candidate link(s) for the call for papers of the ICFP track of ICFP 2027; looking for the submission site on https://icfp27.sigplan.org/track/icfp-2027-icfp-papers; submission site https://icfp27.hotcrp.com taken from https://icfp27.sigplan.org/track/icfp-2027-icfp-papers |
@@ -21,13 +33,7 @@ The Ollama registry now serves a different build for the pinned model tag (manif
 | `SPLASH/OOPSLA/2027/cfp` | ok | 11 | 2026-11-19 | re-checking stored page https://conf.researchr.org/track/splash-2027/splashoopsla2027; validation failed: round 2 notification 2027-07-30 is not the first decision after the author response: between the author response and that date the page lists "Fri 2 Jul 2027 / Author Notification (Round 2)". Use that entry's date as the notification (quote it), unless it is not a decision sent to authors |
 | `CAV/CAV/2027/cfp` | ok | 11 | 2026-11-19 | re-checking stored page https://conferences.i-cav.org/2027/; 5 candidate link(s) for the call for papers of the CAV track of CAV 2027; looking for the submission site on https://conferences.i-cav.org/2027/cfp/ |
 | `LICS/LICS/2027/cfp` | ok | 20 | 2026-11-16 | re-checking stored page https://lics.siglog.org/lics27/; https://lics.siglog.org/lics27/ has the conference dates but no deadlines yet; 1 candidate link(s) for the call for papers or important dates of the LICS track of LICS 2027; following link https://lics.siglog.org/lics27/cfp.php; validation failed: round 1 submission_deadline_as_written "21 January 2027" is not in the same entry as "Submission deadlines are firm; late submissions will not be considered."; the date belongs to a different line of the page. Use the date written next to "Submission deadlines are firm; late submissions will not be considered."; validation failed again: round 1 submission_deadline_as_written "21 January 2027" is not in the same entry as "Papers must be submitted through HotCRP by the submission deadline."; the date belongs to a different line of the page. Use the date written next to "Papers must be submitted through HotCRP by the submission deadline."; stored page yields no deadlines; searching; 1 candidate link(s) for the call for papers of the LICS track of LICS 2027; looking for the submission site on https://www.conferences-computer.science/lics/2027/cfp/LiCS-2027.txt |
-| `CAV/CAV/2027/volunteer` | notfound | 5 | 2026-11-02 |  |
-| `ICFP/ICFP/2027/volunteer` | notfound | 5 | 2026-11-02 | model found no plausible search hit; trying them in the engine's order; https://icfp26.sigplan.org/track/icfp-2026-icfp-volunteers is not about ICFP 2027; https://icfp26.sigplan.org/ is not about ICFP 2027 |
 | `POPL/POPL/2027/cfp` | ok | 9 | 2026-11-02 | re-checking stored page https://popl27.sigplan.org/dates; validation failed: round 1 notification 2026-11-09 is not the first decision after the author response: between the author response and that date the page lists "/ Mon 5 Oct 2026 / POPL / Author notification /". Use that entry's date as the notification (quote it), unless it is not a decision sent to authors; 41 candidate link(s) for the call for papers of the POPL track of POPL 2027; looking for the submission site on https://popl27.sigplan.org/track/POPL-2027-popl-research-papers; submission site https://popl27.hotcrp.com taken from https://popl27.sigplan.org/track/POPL-2027-popl-research-papers |
-| `ETAPS/ESOP/2027/volunteer` | notfound | 5 | 2026-11-02 |  |
-| `PLDI/PLDI/2027/volunteer` | notfound | 5 | 2026-11-02 | https://pldi26.sigplan.org/ is not about PLDI 2027; 2 candidate link(s) for the page explaining how students apply to be student volunteers at PLDI 2027; following link https://pldi27.sigplan.org/profile/hongyuchen; https://pldi27.sigplan.org/profile/hongyuchen is not about PLDI 2027; following link https://pldi27.sigplan.org/profile/andrewfox; https://pldi27.sigplan.org/profile/andrewfox is not about PLDI 2027 |
-| `SPLASH/OOPSLA/2027/volunteer` | notfound | 5 | 2026-11-02 | model found no plausible search hit; trying them in the engine's order; https://www.stanfordesp.org/ is not about SPLASH 2027 (OOPSLA); https://solarsplash.com/2027-teams/ is not about SPLASH 2027 (OOPSLA); https://www.stanfordesp.org/getinvolved/volunteer.html is not about SPLASH 2027 (OOPSLA) |
-| `LICS/LICS/2027/volunteer` | notfound | 4 | 2026-11-02 |  |
 | `POPL/POPL/2027/volunteer` | ok | 6 | 2026-10-29 | re-checking stored page https://popl27.sigplan.org/track/POPL-2027-student-volunteers |
 | `ETAPS/TACAS/2026/cfp` | ok | 1 | 2026-09-17 | 5 candidate link(s) for the call for papers or important dates of the TACAS track of ETAPS 2026; following link https://etaps.org/2026/cfp; dropped the conflicting statement "TACAS mandatory artifact submission deadline: October 30, 2025": it is a "other" date, not the paper deadline |
 | `SPLASH/OOPSLA/2026/cfp` | ok | 8 | 2026-09-17 | re-checking stored page https://2026.splashcon.org/track/oopsla-2026 |
