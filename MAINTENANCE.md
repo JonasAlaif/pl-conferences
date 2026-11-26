@@ -2,7 +2,7 @@
 
 This file is regenerated on every run from `state.json`. Each code marks a fallback path that worked but suggests the primary mechanism needs a look. Codes disappear once the primary path works again.
 
-Last run: 2026-11-23 12:12 UTC
+Last run: 2026-11-26 12:13 UTC
 
 ## E009
 
@@ -14,7 +14,7 @@ The page's TLS certificate was invalid and was ignored. Check whether the confer
 
 The Ollama registry now serves a different build for the pinned model tag (manifest digest changed). Re-run the accuracy harness (`cargo test --test live -- --ignored`) and update `MODEL_DIGEST` in `.github/workflows/scrape.yml` if results are still good.
 
-- `(workflow)` (last seen 2026-11-23)
+- `(workflow)` (last seen 2026-11-26)
 
 ## Recent outcomes
 
