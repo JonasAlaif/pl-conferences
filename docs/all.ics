@@ -1166,9 +1166,9 @@ DESCRIPTION:Extracted automatically by a small language model\; please cro
 END:VEVENT
 BEGIN:VEVENT
 UID:e24e3ca0c9eec42006227d4ac9efbebf0f18dc77@pl-conferences
-DTSTAMP:20260929T143014Z
-LAST-MODIFIED:20260929T143014Z
-SEQUENCE:1
+DTSTAMP:20261130T134357Z
+LAST-MODIFIED:20261130T134357Z
+SEQUENCE:2
 DTSTART;VALUE=DATE:20270621
 DTEND;VALUE=DATE:20270625
 SUMMARY:[LICS 27] Conference
@@ -1177,7 +1177,7 @@ DESCRIPTION:Extracted automatically by a small language model\; please cro
  /lics27/\n\nMaintenance: E001 - see https://github.com/JonasAlaif/pl-conf
  erences/blob/main/MAINTENANCE.md\nhttps://github.com/JonasAlaif/pl-confer
  ences
-LOCATION:Montreal\, Canada
+LOCATION:Montréal
 END:VEVENT
 BEGIN:VEVENT
 UID:3d1b94753021876262fd61bec8cfc71afbd3e5ab@pl-conferences

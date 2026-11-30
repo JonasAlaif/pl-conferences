@@ -4,7 +4,7 @@
   "year": 2027,
   "label": "POPL 2027",
   "fetched_at": "2026-09-16T13:10:08.029393963Z",
-  "last_verified": "2026-11-02T10:54:40.911321050Z",
+  "last_verified": "2026-11-30T13:21:46.073683351Z",
   "model": "qwen3.5:4b",
   "provenance": {
     "source_url": "https://popl27.sigplan.org/",
