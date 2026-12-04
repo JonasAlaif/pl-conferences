@@ -1,11 +1,12 @@
-"""Check that a set of GGUF split files holds exactly the model of one GGUF file.
+"""Check that two sets of GGUF files hold exactly the same model.
 
-    python same_gguf.py ORIGINAL.gguf SPLIT-00001-of-0000N.gguf SPLIT-00002-... ...
+    python same_gguf.py A.gguf [A2.gguf ...] -- B-00001-of-0000N.gguf [B-00002... ...]
 
-Compares every metadata key and value (except the split.* keys the split
-format adds) and every tensor's name, type, shape and data bytes. Exits 1 on
-any difference. A byte-for-byte comparison of a re-merged file does not work:
-the merge tool may lay out the header and padding differently.
+Each side is one GGUF file or the files of a split model. Compares every
+metadata key and value (except the split.* keys the split format adds) and
+every tensor's name, type, shape and data bytes. Exits 1 on any difference.
+A byte-for-byte comparison of a re-merged file does not work: the merge tool
+may lay out the header and padding differently.
 
 Needs the `gguf` package (llama.cpp's own reader).
 """
@@ -45,17 +46,21 @@ def tensors(path, reader):
     return out
 
 
-def main(original, splits):
-    a_reader = GGUFReader(original)
-    a_meta, a_tensors = metadata(a_reader), tensors(original, a_reader)
-    b_meta, b_tensors = {}, {}
-    for path in splits:
+def load(paths):
+    meta, all_tensors = {}, {}
+    for path in paths:
         reader = GGUFReader(path)
-        b_meta.update(metadata(reader))
+        meta.update(metadata(reader))
         for name, info in tensors(path, reader).items():
-            if name in b_tensors:
-                raise SystemExit(f"tensor {name} appears in more than one split")
-            b_tensors[name] = info
+            if name in all_tensors:
+                raise SystemExit(f"tensor {name} appears in more than one file")
+            all_tensors[name] = info
+    return meta, all_tensors
+
+
+def main(a_paths, b_paths):
+    a_meta, a_tensors = load(a_paths)
+    b_meta, b_tensors = load(b_paths)
     problems = []
     for key in sorted(set(a_meta) | set(b_meta)):
         if a_meta.get(key) != b_meta.get(key):
@@ -71,6 +76,8 @@ def main(original, splits):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
+    args = sys.argv[1:]
+    if "--" not in args or args.index("--") == 0 or args.index("--") == len(args) - 1:
         raise SystemExit(__doc__)
-    main(sys.argv[1], sys.argv[2:])
+    i = args.index("--")
+    main(args[:i], args[i + 1:])
