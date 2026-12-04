@@ -2,7 +2,7 @@
 
 This file is regenerated on every run from `state.json`. Each code marks a fallback path that worked but suggests the primary mechanism needs a look. Codes disappear once the primary path works again.
 
-Last run: 2026-12-04 18:39 UTC
+Last run: 2026-12-04 19:42 UTC
 
 ## E009
 
@@ -14,7 +14,7 @@ The page's TLS certificate was invalid and was ignored. Check whether the confer
 
 | Conference-year | Outcome | Attempts | Last attempt | Note |
 |---|---|---|---|---|
-| `POPL/POPL/2027/cfp` | ok | 11 | 2026-12-04 | re-checking stored page https://popl27.sigplan.org/dates; 3 candidate link(s) for the call for papers of the POPL track of POPL 2027; looking for the submission site on https://popl27.sigplan.org/track/POPL-2027-popl-research-papers; submission site https://popl27.hotcrp.com taken from https://popl27.sigplan.org/track/POPL-2027-popl-research-papers |
+| `POPL/POPL/2027/cfp` | ok | 12 | 2026-12-04 | re-checking stored page https://popl27.sigplan.org/dates; dropped the conflicting statement "Mon 26 Oct 2026 / POPL / Revision deadline": it is a "revision" date, not the paper deadline; 5 candidate link(s) for the call for papers of the POPL track of POPL 2027; looking for the submission site on https://popl27.sigplan.org/track/POPL-2027-popl-research-papers; submission site https://popl27.hotcrp.com taken from https://popl27.sigplan.org/track/POPL-2027-popl-research-papers |
 | `PLDI/PLDI/2027/cfp` | ok | 12 | 2026-12-04 | re-checking stored page https://pldi27.sigplan.org/; validation failed: round 1 author_response_start 2027-02-16 is before an earlier date 2027-04-15; validation failed again: round 1 author_response_start 2027-02-16 is before an earlier date 2027-04-15; stored page yields no deadlines; searching |
 | `ETAPS/ESOP/2027/cfp` | ok | 11 | 2026-12-04 | re-checking stored page https://etaps.org/2027/cfp/; 3 candidate link(s) for the call for papers of the ESOP track of ETAPS 2027; looking for the submission site on https://etaps.org/2027/esop; submission site https://esop27.hotcrp.com/ taken from https://etaps.org/2027/esop |
 | `ETAPS/TACAS/2027/cfp` | ok | 6 | 2026-12-04 | re-checking stored page https://etaps.org/2027/cfp/; 1 candidate link(s) for the call for papers of the TACAS track of ETAPS 2027; looking for the submission site on https://etaps.org/2027/tacas; https://etaps.org/2027/conferences/tacas/ is not about ETAPS 2027 (TACAS) |
