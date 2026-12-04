@@ -11,10 +11,6 @@ on:
         description: "Only this conference (name from conferences.json); empty = all"
         type: string
         required: false
-      model:
-        description: "Ollama model"
-        type: string
-        default: "qwen3.5:4b"
       dry_run:
         description: "Do not commit results"
         type: boolean
@@ -24,9 +20,9 @@ on:
         type: string
         required: false
       time_budget:
-        description: "Minutes after which a worker starts no new conference-year (scheduled runs use 75)"
+        description: "Minutes after which a worker starts no new conference-year (scheduled runs use 180)"
         type: string
-        default: "75"
+        default: "180"
       force_revalidate:
         description: "Re-read every stored record now instead of waiting for its two-weekly check (after a fix)"
         type: boolean
@@ -47,13 +43,25 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Pinned; both have fallbacks below. Bump deliberately.
-  OLLAMA_VERSION: "0.34.1"
-  MODEL: ${{ inputs.model || 'qwen3.5:4b' }}
-  MODEL_FALLBACK: "hf.co/unsloth/Qwen3.5-4B-GGUF:Q4_K_M"
-  # sha256 of the registry manifest for MODEL (= the ID `ollama list` shows). Ollama cannot pull by
-  # digest, so this only detects a silent upstream change (E010) rather than preventing it.
-  MODEL_DIGEST: "2a654d98e6fba55d452b7043684e9b57a947e393bbffa62485a7aac05ee4eefd"
+  # The model and the program that runs it, both pinned and both kept as
+  # releases of this repository, so a run depends on GitHub only. Bump
+  # deliberately, after the accuracy harness (README, "Running locally").
+  #
+  # The model: Qwen4-35B-A3B (35B parameters, 3B used per token) in
+  # Unsloth's 2-bit UD-IQ2_XS quantisation, the largest whose main weights
+  # (12 GiB) fit the 16 GB runner; its 10.7 GiB n-gram table is read from
+  # disk on demand. Kept as a release made by the "Store a model in a
+  # release" workflow; if that is missing, the same files are fetched from
+  # the model hub at the pinned revision (E007).
+  MODEL: Qwen4-35B-A3B-UD-IQ2_XS
+  MODEL_RELEASE: model-Qwen4-35B-A3B-UD-IQ2_XS
+  MODEL_FALLBACK_URLS: >-
+    https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf
+    https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf
+  # llama.cpp: a CPU build of its server (Qwen4 needs b12973 or later),
+  # copied by the plan job into a release of this repository; the llama.cpp
+  # project's release of the same build is the fallback (E007).
+  LLAMA_CPP_BUILD: b12986
 
 jobs:
   # The list of conferences to work on, one worker each.
@@ -63,6 +71,22 @@ jobs:
       conferences: ${{ steps.list.outputs.conferences }}
     steps:
       - uses: actions/checkout@v4
+      - name: Keep our own copy of the pinned llama.cpp build
+        # Once per build: copies the CPU build from the llama.cpp project into
+        # a release here, which the workers then use. Cheap (a few dozen MB).
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="llama.cpp-$LLAMA_CPP_BUILD"; asset="llama-$LLAMA_CPP_BUILD-bin-ubuntu-x64.tar.gz"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$asset"; then
+            echo "$tag is stored"
+          elif gh release download "$LLAMA_CPP_BUILD" -R ggml-org/llama.cpp --pattern "$asset" -D /tmp/llama; then
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --latest=false --title "llama.cpp $LLAMA_CPP_BUILD" \
+              --notes "Copy of the CPU build \`$asset\` from https://github.com/ggml-org/llama.cpp/releases/tag/$LLAMA_CPP_BUILD (sha256 $(sha256sum /tmp/llama/$asset | cut -d' ' -f1)), used by the scrape workflow." \
+              "/tmp/llama/$asset" || echo "::warning::could not create $tag; workers will fetch llama.cpp from its project"
+          else
+            echo "::warning::llama.cpp $LLAMA_CPP_BUILD is neither stored here nor available from its project"
+          fi
       - id: list
         env:
           ONLY: ${{ inputs.conference }}
@@ -104,82 +128,63 @@ jobs:
             target
           key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
 
-      - name: Cache Ollama models
-        uses: actions/cache@v4
-        with:
-          path: ~/.ollama/models
-          key: ollama-models-${{ env.MODEL }}
-
-      - name: Cache Ollama binary
-        uses: actions/cache@v4
-        with:
-          path: ~/ollama-linux-amd64.tar.zst
-          key: ollama-bin-${{ env.OLLAMA_VERSION }}
-
-      - name: Install Ollama
+      - name: Get llama.cpp
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          codes=""
-          # Primary: pinned release asset from GitHub (cached above). Fallback: vendor install script (latest).
-          vault="https://github.com/${GITHUB_REPOSITORY}/releases/download/vault"
-          if [ -s ~/ollama-linux-amd64.tar.zst ] \
-             || curl -fsSL --retry 3 -o ~/ollama-linux-amd64.tar.zst "https://github.com/ollama/ollama/releases/download/v${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst" \
-             || { echo "::warning::upstream Ollama unavailable, trying the vault release (E007)"; codes="E007"; curl -fsSL --retry 3 -o ~/ollama-linux-amd64.tar.zst "$vault/ollama-linux-amd64.tar.zst"; }; then
-            sudo tar -C /usr --zstd -xf ~/ollama-linux-amd64.tar.zst
-          else
-            echo "::warning::pinned Ollama v${OLLAMA_VERSION} unavailable, using install script (E007)"
-            curl -fsSL https://ollama.com/install.sh | sh
-            codes="E007"
-          fi
-          echo "PLC_WORKFLOW_CODES=$codes" >> "$GITHUB_ENV"
-          ollama --version
-
-      - name: Start Ollama and pull model
-        run: |
-          set -e
-          # Flash attention (exact): the CPU runner showed the llama-server
-          # process at ~10 GB RSS for a 3.6 GB model at 16K context without it.
-          # The 8-bit KV cache was tried too and cost one harness page (9/10
-          # vs 10/10), so the cache stays at full precision.
-          export OLLAMA_FLASH_ATTENTION=1
-          nohup ollama serve > /tmp/ollama.log 2>&1 &
-          for i in $(seq 1 60); do curl -fs http://localhost:11434/api/tags >/dev/null && break; sleep 1; done
-          curl -fs http://localhost:11434/api/tags >/dev/null || { cat /tmp/ollama.log; exit 1; }
-          if ! ollama pull "$MODEL"; then
+          asset="llama-$LLAMA_CPP_BUILD-bin-ubuntu-x64.tar.gz"
+          mkdir -p /tmp/llama
+          # Our own copy first (made by the plan job), the llama.cpp project's release as the fallback.
+          if ! gh release download "llama.cpp-$LLAMA_CPP_BUILD" -R "$GITHUB_REPOSITORY" --pattern "$asset" -D /tmp/llama; then
+            echo "::warning::llama.cpp $LLAMA_CPP_BUILD not stored in this repository; fetching it from its project (E007)"
             echo "PLC_WORKFLOW_CODES=${PLC_WORKFLOW_CODES:+$PLC_WORKFLOW_CODES,}E007" >> "$GITHUB_ENV"
-            if ollama pull "$MODEL_FALLBACK"; then
-              echo "::warning::could not pull $MODEL, using $MODEL_FALLBACK (E007)"
-              echo "MODEL=$MODEL_FALLBACK" >> "$GITHUB_ENV"
-            else
-              # Last resort: a GGUF stored as assets of this repository's "vault" release, split into <2 GB parts.
-              echo "::warning::could not pull $MODEL or $MODEL_FALLBACK, trying the vault release (E007)"
-              vault="https://github.com/${GITHUB_REPOSITORY}/releases/download/vault"
-              rm -f /tmp/model.gguf
-              for part in aa ab ac ad; do
-                curl -fsSL -o "/tmp/model.gguf.part-$part" "$vault/model.gguf.part-$part" || break
-                cat "/tmp/model.gguf.part-$part" >> /tmp/model.gguf
-              done
-              [ -s /tmp/model.gguf ] || { echo "no model available"; exit 1; }
-              printf 'FROM /tmp/model.gguf\n' > /tmp/Modelfile
-              ollama create vault-model -f /tmp/Modelfile
-              echo "MODEL=vault-model" >> "$GITHUB_ENV"
-            fi
+            gh release download "$LLAMA_CPP_BUILD" -R ggml-org/llama.cpp --pattern "$asset" -D /tmp/llama
           fi
-          ollama list
-          # Detect a silently changed upstream build of the pinned tag.
-          if [ "$MODEL" = "${{ inputs.model || 'qwen3.5:4b' }}" ] && [ -n "$MODEL_DIGEST" ]; then
-            name="${MODEL%%:*}"; tag="${MODEL#*:}"
-            # Hash the body only if the fetch succeeded: hashing an empty
-            # stream would report a bogus digest change (E010) on a network blip.
-            body=$(curl -fsSL -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
-              "https://registry.ollama.ai/v2/library/${name}/manifests/${tag}") || body=""
-            actual=""
-            if [ -n "$body" ]; then actual=$(printf '%s' "$body" | sha256sum | cut -d' ' -f1); fi
-            if [ -n "$actual" ] && [ "$actual" != "$MODEL_DIGEST" ]; then
-              echo "::warning::model $MODEL now has manifest digest $actual (pinned $MODEL_DIGEST) (E010)"
-              echo "PLC_WORKFLOW_CODES=${PLC_WORKFLOW_CODES:+$PLC_WORKFLOW_CODES,}E010" >> "$GITHUB_ENV"
-            fi
+          tar -xzf "/tmp/llama/$asset" -C /tmp/llama
+          SERVER=$(find /tmp/llama -name llama-server -type f | head -1)
+          echo "SERVER=$SERVER" >> "$GITHUB_ENV"
+          "$SERVER" --version 2>&1 | tail -2
+
+      - name: Get the model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          # The runner's large temporary disk; the model is far bigger than the main one's free space.
+          sudo mkdir -p /mnt/model && sudo chown "$USER" /mnt/model
+          t=$(date +%s)
+          if path=$(.github/scripts/fetch_model.sh "$MODEL_RELEASE" /mnt/model); then
+            echo "MODEL_PATH=$path" >> "$GITHUB_ENV"
+          else
+            echo "::warning::the model release $MODEL_RELEASE is missing or does not match its checksums; fetching the model from the hub (E007)"
+            echo "PLC_WORKFLOW_CODES=${PLC_WORKFLOW_CODES:+$PLC_WORKFLOW_CODES,}E007" >> "$GITHUB_ENV"
+            rm -rf /mnt/model/* && cd /mnt/model
+            # The hub's own files, first file first; llama.cpp finds a split model's other files next to it.
+            for url in $MODEL_FALLBACK_URLS; do curl -fsSL --retry 8 --retry-delay 30 -O "$url"; done
+            echo "MODEL_PATH=/mnt/model/$(basename ${MODEL_FALLBACK_URLS%% *})" >> "$GITHUB_ENV"
           fi
+          echo "model ready in $(( $(date +%s) - t ))s: $(du -ch /mnt/model/*.gguf | tail -1 | cut -f1)"
+
+      - name: Start the model server
+        run: |
+          set -e
+          # CPU only, one request at a time, no reasoning (thinking costs
+          # minutes per page on a CPU and the harness shows no gain). The
+          # weights are used straight from the memory-mapped files: no
+          # repacking (a repacked copy is memory that cannot be reclaimed;
+          # on the 16 GB runner that ends in swapping) and no prompt cache in
+          # RAM; the n-gram table is read from disk on demand (llama.cpp does
+          # that by itself for tensors over 4 GiB). Measured on runners: the
+          # server's own memory stays near 0.9 GB, the main weights stay in
+          # the page cache, nothing is swapped and the disk reads stay under
+          # 2 MiB/s while a page is read.
+          nohup "$SERVER" -m "$MODEL_PATH" --device none -ngl 0 -t "$(nproc)" -np 1 -fa on -c 16384 \
+            --no-repack --cache-ram 0 --reasoning off --host 127.0.0.1 --port 8080 > /tmp/llama-server.log 2>&1 &
+          for i in $(seq 1 300); do curl -fs http://127.0.0.1:8080/health >/dev/null && break; sleep 1; done
+          curl -fs http://127.0.0.1:8080/health >/dev/null || { tail -50 /tmp/llama-server.log; exit 1; }
+          grep -a -E "buffer size" /tmp/llama-server.log | grep -v CPU_Mapped | sed -E 's/^[^:]*: +//' | sort -u
+          free -m
 
       - name: Build
         run: |
@@ -189,8 +194,9 @@ jobs:
 
       - name: Collect ${{ matrix.conference }}
         env:
+          PLC_LLM_URL: http://127.0.0.1:8080
           PLC_MODEL: ${{ env.MODEL }}
-          PLC_TIME_BUDGET_MIN: ${{ inputs.time_budget || '75' }}
+          PLC_TIME_BUDGET_MIN: ${{ inputs.time_budget || '180' }}
           MAX_ITEMS: ${{ inputs.max_items }}
           PLC_FORCE_REVALIDATE: ${{ inputs.force_revalidate }}
           RUST_LOG: info
@@ -205,11 +211,11 @@ jobs:
           [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
           ./target/release/pl-conferences "${args[@]}"
           echo "--- memory after run ---"
-          ollama ps
-          free -m
-          ps -eo rss,vsz,comm --sort=-rss | head -8
-          # Whether flash attention really was on, from the server's own log.
-          grep -iE "flash|kv_cache|memory" /tmp/ollama.log | tail -8 || true
+          free -m; swapon --show
+          pid=$(pgrep -f llama-server | head -1)
+          [ -n "$pid" ] && grep -E "VmHWM|RssAnon|RssFile" /proc/$pid/status
+          ps -eo rss,comm --sort=-rss | head -6
+          grep -a "prompt eval time" /tmp/llama-server.log | tail -3 || true
 
       - name: Upload results
         # Also after a failure or timeout: whatever was written is kept.

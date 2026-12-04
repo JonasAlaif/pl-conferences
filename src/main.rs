@@ -187,12 +187,12 @@ fn run(args: &Args) -> Result<()> {
     let state_path = root.join("state.json");
     let mut state = State::load(&state_path)?;
     let llm = llm::Llm::from_env();
-    llm.check().context("Ollama is not ready")?;
+    llm.check().context("the model server (llama-server) is not ready")?;
     let searcher = search::Searcher::new(search::default_backends());
     let now = Utc::now();
     let current_year = now.year();
     let run_no = state.run_count;
-    log::info!("run #{} with model {} (think: {}, ctx {})", run_no + 1, llm.model, llm.think, llm.num_ctx);
+    log::info!("run #{} with model {} (think: {})", run_no + 1, llm.model, llm.think);
 
     // Rotate the order so a slow conference never starves the others.
     let n = cfgs.len().max(1);
@@ -266,7 +266,6 @@ fn run(args: &Args) -> Result<()> {
                 }
             }
         }
-        llm.unload();
     }
     log::info!("run took {:.0?}", started.elapsed());
 

@@ -1,4 +1,4 @@
-//! Live tests against a local Ollama. Run with `cargo test --test live -- --ignored --nocapture`.
+//! Live tests against a running llama.cpp server (`llama-server`, see the README). Run with `cargo test --test live -- --ignored --nocapture`.
 //! Environment: PLC_MODEL, PLC_THINK, PLC_RUNS (repetitions, default 3), PLC_TEMP (default 0).
 
 use pl_conferences::{clean, discover, llm::Llm, schema};
@@ -233,7 +233,7 @@ fn volunteer_accuracy() {
     let mut llm = Llm::from_env();
     llm.temperature = std::env::var("PLC_TEMP").ok().and_then(|s| s.parse().ok()).unwrap_or(0.0);
     let runs: usize = std::env::var("PLC_RUNS").ok().and_then(|s| s.parse().ok()).unwrap_or(2);
-    llm.check().expect("ollama with model");
+    llm.check().expect("llama-server running with its model (PLC_LLM_URL)");
     let only = std::env::var("PLC_CASE").ok();
     let (mut total, mut passed) = (0, 0);
     for case in volunteer_cases() {
@@ -360,7 +360,7 @@ fn discovery_scenarios() {
         std::env::set_var("PLC_NO_SEARCH", "1");
     }
     let llm = Llm::from_env();
-    llm.check().expect("ollama with model");
+    llm.check().expect("llama-server running with its model (PLC_LLM_URL)");
     let searcher = pl_conferences::search::Searcher::new(vec![]);
     let ctx = discover::Ctx { llm: &llm, searcher: &searcher, prior_urls: vec![], siblings: vec![] };
     let only = std::env::var("PLC_CASE").ok();
@@ -483,7 +483,7 @@ fn hit_ranking() {
     use pl_conferences::search::Hit;
     let _ = env_logger::try_init(); // RUST_LOG=info shows the model's answers
     let llm = Llm::from_env();
-    llm.check().expect("ollama with model");
+    llm.check().expect("llama-server running with its model (PLC_LLM_URL)");
     let searcher = pl_conferences::search::Searcher::new(vec![]);
     let ctx = discover::Ctx { llm: &llm, searcher: &searcher, prior_urls: vec![], siblings: vec![] };
     let hit = |title: &str, url: &str| Hit { title: title.into(), url: url.into(), snippet: String::new() };
@@ -560,7 +560,7 @@ fn extraction_accuracy() {
     let mut llm = Llm::from_env();
     llm.temperature = std::env::var("PLC_TEMP").ok().and_then(|s| s.parse().ok()).unwrap_or(0.0);
     let runs: usize = std::env::var("PLC_RUNS").ok().and_then(|s| s.parse().ok()).unwrap_or(3);
-    llm.check().expect("ollama with model");
+    llm.check().expect("llama-server running with its model (PLC_LLM_URL)");
     let only = std::env::var("PLC_CASE").ok();
     let mut total = 0;
     let mut passed = 0;

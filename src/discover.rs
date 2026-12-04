@@ -679,7 +679,14 @@ fn try_cfp_page(ctx: &Ctx, cfg: &ConferenceCfg, year: i32, trail: &mut Trail, ur
                     // and only if that page states the same deadline.
                     if cfp.submission_url.is_none() && hops == 0 {
                         let what = format!("the call for papers of the {} track of {} {year}", cfg.track, cfg.conference);
-                        if let Some(next) = follow_links(ctx, trail, &page.html, &page.url, &what, &[&cfg.track, &cfg.conference])?.into_iter().find(|u| !trail.tried(u)) {
+                        // The two best candidates in turn: a top pick that
+                        // cannot be fetched or names no site (Gemma 4 chose
+                        // the submission system itself) must not end the search.
+                        let candidates: Vec<String> = follow_links(ctx, trail, &page.html, &page.url, &what, &[&cfg.track, &cfg.conference])?.into_iter().filter(|u| !trail.tried(u)).take(2).collect();
+                        for next in candidates {
+                            if cfp.submission_url.is_some() {
+                                break;
+                            }
                             trail.note(format!("looking for the submission site on {next}"));
                             let codes_before = trail.codes.clone();
                             let (mut scratch, mut ignored) = (CfpFound::default(), false);

@@ -1,4 +1,7 @@
-//! Minimal Ollama client: one chat call, schema-constrained JSON out.
+//! Minimal model client: one chat call, schema-constrained JSON out, against
+//! llama.cpp's `llama-server` (its OpenAI-compatible API with
+//! `response_format` JSON schemas). The server's command line fixes the
+//! model, the context size and the memory settings; see the workflow.
 
 use anyhow::{Context, Result, anyhow};
 
@@ -45,12 +48,11 @@ fn prompt_preview(user: &str) -> String {
 #[derive(Debug, Clone)]
 pub struct Llm {
     pub base: String,
+    /// The model's name, recorded with every extraction (the server serves
+    /// whatever model it was started with).
     pub model: String,
     pub think: bool,
-    pub num_ctx: u32,
     pub temperature: f32,
-    /// `PLC_NUM_GPU=0` forces CPU inference (used to measure memory locally).
-    pub num_gpu: Option<u32>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -63,18 +65,16 @@ pub struct Usage {
 }
 
 impl Llm {
-    /// Configuration from the environment: `OLLAMA_HOST`, `PLC_MODEL`,
-    /// `PLC_THINK`, `PLC_NUM_CTX`.
+    /// Configuration from the environment: `PLC_LLM_URL` (default
+    /// `http://localhost:8080`), `PLC_MODEL`, `PLC_THINK`.
     pub fn from_env() -> Self {
-        let base = std::env::var("OLLAMA_HOST").unwrap_or_else(|_| "http://localhost:11434".into());
+        let base = std::env::var("PLC_LLM_URL").unwrap_or_else(|_| "http://localhost:8080".into());
         let base = if base.starts_with("http") { base } else { format!("http://{base}") };
         Self {
             base: base.trim_end_matches('/').to_string(),
-            model: std::env::var("PLC_MODEL").unwrap_or_else(|_| "qwen3.5:4b".into()),
+            model: std::env::var("PLC_MODEL").unwrap_or_else(|_| "Qwen4-35B-A3B-UD-IQ2_XS".into()),
             think: matches!(std::env::var("PLC_THINK").as_deref(), Ok("1") | Ok("true")),
-            num_ctx: std::env::var("PLC_NUM_CTX").ok().and_then(|s| s.parse().ok()).unwrap_or(16384),
             temperature: 0.0,
-            num_gpu: std::env::var("PLC_NUM_GPU").ok().and_then(|s| s.parse().ok()),
         }
     }
 
@@ -93,63 +93,39 @@ impl Llm {
         Ok((value, raw, usage))
     }
 
-    /// Unload the model so its server process is started afresh by the next
-    /// request. The runner process was seen growing from 5 GB to 13 GB of
-    /// resident memory over a 90-minute run; a reload from the page cache
-    /// costs seconds and resets that. Failures are only logged.
-    pub fn unload(&self) {
-        let body = json!({ "model": self.model, "keep_alive": 0 });
-        let res = reqwest::blocking::Client::builder().timeout(Duration::from_secs(60)).build().and_then(|c| c.post(format!("{}/api/generate", self.base)).json(&body).send());
-        match res {
-            Ok(r) if r.status().is_success() => log::info!("model unloaded to free memory"),
-            Ok(r) => log::warn!("unloading the model failed: HTTP {}", r.status()),
-            Err(e) => log::warn!("unloading the model failed: {e}"),
-        }
-    }
-
     /// One chat completion. `format` constrains decoding to a JSON schema.
     pub fn chat(&self, system: &str, user: &str, format: Option<Value>) -> Result<(String, Usage)> {
         let mut body = json!({
             "model": self.model,
             "stream": false,
-            "think": self.think,
-            "keep_alive": "30m",
+            "temperature": self.temperature,
+            "max_tokens": 2048,
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
-            "options": {
-                "temperature": self.temperature,
-                "num_ctx": self.num_ctx,
-                "num_predict": 2048,
-            }
+            "chat_template_kwargs": { "enable_thinking": self.think },
         });
         if let Some(f) = format {
-            body["format"] = f;
-        }
-        if let Some(g) = self.num_gpu {
-            body["options"]["num_gpu"] = json!(g);
+            body["response_format"] = json!({ "type": "json_schema", "json_schema": { "name": "answer", "schema": f, "strict": true } });
         }
         let client = reqwest::blocking::Client::builder().timeout(Duration::from_secs(60 * 60)).build()?;
-        let resp = client
-            .post(format!("{}/api/chat", self.base))
-            .json(&body)
-            .send()
-            .with_context(|| format!("POST {}/api/chat", self.base))?;
+        let url = format!("{}/v1/chat/completions", self.base);
+        let resp = client.post(&url).json(&body).send().with_context(|| format!("POST {url}"))?;
         let status = resp.status();
         let text = resp.text()?;
         if !status.is_success() {
-            return Err(anyhow!("ollama HTTP {status}: {text}"));
+            return Err(anyhow!("llama-server HTTP {status}: {}", truncate(&text, 500)));
         }
-        let v: Value = serde_json::from_str(&text).context("ollama response is not JSON")?;
-        let content = v["message"]["content"].as_str().unwrap_or("").to_string();
-        let ns = |k: &str| v[k].as_u64().unwrap_or(0) / 1_000_000;
+        let v: Value = serde_json::from_str(&text).context("llama-server response is not JSON")?;
+        let content = v["choices"][0]["message"]["content"].as_str().unwrap_or("").to_string();
+        let ms = |k: &str| v["timings"][k].as_f64().unwrap_or(0.0) as u64;
         let usage = Usage {
-            prompt_tokens: v["prompt_eval_count"].as_u64().unwrap_or(0),
-            completion_tokens: v["eval_count"].as_u64().unwrap_or(0),
-            prompt_ms: ns("prompt_eval_duration"),
-            completion_ms: ns("eval_duration"),
-            total_ms: ns("total_duration"),
+            prompt_tokens: v["usage"]["prompt_tokens"].as_u64().unwrap_or(0),
+            completion_tokens: v["usage"]["completion_tokens"].as_u64().unwrap_or(0),
+            prompt_ms: ms("prompt_ms"),
+            completion_ms: ms("predicted_ms"),
+            total_ms: ms("prompt_ms") + ms("predicted_ms"),
         };
         log::info!(
             "llm {}: prompt {} tok in {:.1}s, output {} tok in {:.1}s",
@@ -159,15 +135,10 @@ impl Llm {
         Ok((content, usage))
     }
 
-    /// True when the server answers and the model is present.
+    /// True when the server answers and has its model loaded.
     pub fn check(&self) -> Result<()> {
-        let v: Value = reqwest::blocking::get(format!("{}/api/tags", self.base))?.json()?;
-        let names: Vec<&str> = v["models"].as_array().map(|a| a.iter().filter_map(|m| m["name"].as_str()).collect()).unwrap_or_default();
-        let wanted = if self.model.contains(':') { self.model.clone() } else { format!("{}:latest", self.model) };
-        if names.iter().any(|n| *n == wanted) {
-            Ok(())
-        } else {
-            Err(anyhow!("model {} not found in ollama (have: {})", self.model, names.join(", ")))
-        }
+        let url = format!("{}/health", self.base);
+        let r = reqwest::blocking::get(&url).with_context(|| format!("GET {url}"))?;
+        if r.status().is_success() { Ok(()) } else { Err(anyhow!("llama-server not ready: HTTP {}", r.status())) }
     }
 }

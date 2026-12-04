@@ -44,7 +44,7 @@ pub struct CfpExtraction {
     pub conference: Option<ConferenceInfo>,
     /// One entry per deadline for submitting NEW papers to this track, earliest first. Most conferences have exactly one; some have "Round 1", "Round 2", ... and then every round is listed. A multi-stage review process (reviews, author response, revision, final decision) is still one round, not several.
     pub rounds: Vec<Round>,
-    /// A few sentences for authors: how and where to submit, page limit, review process, anonymisation, anything an author must know before submitting.
+    /// Two to five sentences telling an author what they must know and do to submit a paper to this track, as the page states it: what is required of the paper (such as its length and format), how and where it is submitted, how it is reviewed, and what submitting or being accepted obliges them to do. Where the page states rules for several tracks or events at once, keep only what applies to this track and state it plainly. Leave out the dates (they are reported separately), the topics of interest and anything the page does not say; an empty string if the page gives no such details.
     pub submission_details: String,
     /// The exact words on the page that name the paper submission site or system (where authors upload their paper), copied verbatim from the page, including the URL if it is written out there; null if the page names none.
     #[schemars(required)]
@@ -135,7 +135,7 @@ pub struct VolunteerExtraction {
     /// If the page states a different date for this same deadline somewhere else (an extension, or an outdated mention), quote that other statement verbatim; null otherwise.
     #[schemars(required)]
     pub application_deadline_conflict: Option<String>,
-    /// A few sentences on who can apply, what volunteers get, and how to apply.
+    /// Two to four sentences for a student deciding whether to volunteer, as the page states it: who can apply, what volunteers receive and what is expected of them, and how to apply. Leave out contact e-mail addresses and anything the page does not say.
     #[schemars(required)]
     pub how_to_apply: Option<String>,
     /// The exact words on the page that point students to the application form or sign-up page, copied verbatim from the page, including the URL if it is written out there; null if the page has none.
@@ -912,12 +912,13 @@ pub fn validate_cfp_tracks(x: &CfpExtraction, year: i32, page: &str, track: &str
     let mut rounds = vec![];
     for (i, r) in x.rounds.iter().enumerate().take(if has_rounds { usize::MAX } else { 0 }) {
         let what = format!("round {}", i + 1);
-        for (field, q) in [("submission_deadline", Some(&r.submission_deadline_quote)), ("author_response", r.author_response_quote.as_ref()), ("notification", r.notification_quote.as_ref())] {
-            if let Some(q) = q {
-                if let Some(other) = other_tracks_entry(page, q, track, siblings) {
-                    errs.push(format!("{what} {field}_quote {q:?} is an entry for the {other} track, not for {track}; use only entries that name {track} or that apply to every track, and leave this round out if {track} has no such entry"));
-                }
-            }
+        // A round is another track's when its submission deadline is: the
+        // deadline is what a round is. Rebuttal and notification lines are
+        // often shared and name only one of the tracks they serve ("Paper
+        // notification and TACAS mandatory artifact notification" is ESOP's
+        // notification too), so they are not checked.
+        if let Some(other) = other_tracks_entry(page, &r.submission_deadline_quote, track, siblings) {
+            errs.push(format!("{what} submission_deadline_quote {:?} is an entry for the {other} track, not for {track}; use only entries that name {track} or that apply to every track, and leave this round out if {track} has no such entry", r.submission_deadline_quote));
         }
         let Ok(submission) = parse_date(&r.submission_deadline).map_err(|e| errs.push(format!("{what} submission_deadline: {e}"))) else {
             continue;
@@ -1229,6 +1230,17 @@ mod tests {
         let errs = validate_cfp_tracks(&x, 2027, page, "TACAS", &siblings, &[], true).unwrap_err();
         assert!(errs.iter().any(|e| e.contains("entry for the ESOP track, not for TACAS")), "{errs:?}");
         assert!(validate_cfp_tracks(&x, 2027, page, "ESOP", &["TACAS".to_string()], &[], true).is_ok(), "the same entry is fine for ESOP");
+        // ESOP's second round ends with the shared notification line, which
+        // names only TACAS: the round is ESOP's, its notification stands.
+        let mut y = x.clone();
+        y.rounds[0].submission_deadline_quote = "Submission deadline for ESOP-round 2, iFS, FoSSaCS, TACAS".into();
+        y.rounds[0].submission_deadline_as_written = "Thursday, October 15, 2026".into();
+        y.rounds[0].submission_deadline = "2026-10-15".into();
+        y.rounds[0].notification_quote = Some("Paper notification and TACAS mandatory artifact notification".into());
+        y.rounds[0].notification_as_written = Some("Tuesday, December 22, 2026".into());
+        y.rounds[0].notification = Some("2026-12-22".into());
+        let c = validate_cfp_tracks(&y, 2027, page, "ESOP", &["TACAS".to_string()], &[], true).unwrap();
+        assert_eq!(c.rounds[0].notification.map(|d| d.to_string()).as_deref(), Some("2026-12-22"), "a shared notification line is not another track's");
     }
 
     #[test]

@@ -97,36 +97,55 @@ Maintenance codes: E001 fallback search backend used (primary parsed
 nothing), E002 no search backend answered (URLs derived from earlier
 editions or guessed by the model), E004 a page needed headless Chrome and
 Chrome was missing or failed, E006 conference-year
-not found three runs in a row after its year began, E007 Ollama or model
-installed from a fallback source, E008 primary search backend throttled the
-runner, E009 invalid TLS certificate ignored, E010 the pinned model tag now
-resolves to a different upstream build.
+not found three runs in a row after its year began, E007 llama.cpp or the
+model fetched from a fallback source because this repository's own copy was
+missing or damaged, E008 primary search backend throttled the runner, E009
+invalid TLS certificate ignored.
 
-### Vault release (not set up)
+### The model and llama.cpp are kept in this repository
 
-The workflow can fall back to assets of a GitHub release tagged `vault` in
-this repository (`ollama-linux-amd64.tar.zst` and the model GGUF split into
-`model.gguf.part-aa`, `-ab`, ...) if both the Ollama release and the model
-registry ever disappear. Those assets are about 5 GB and are deliberately not
-uploaded for now; until they are, the fallback is a no-op and a missing
-upstream shows up as a failed run with an issue.
+A run depends on GitHub only. The model is stored as assets of a release of
+this repository, made once by the "Store a model in a release" workflow
+(`.github/workflows/model-vault.yml`): GitHub release assets have no limit
+on total size or bandwidth, but each file must be under 2 GiB, so the model
+is kept in llama.cpp's split format (`NAME-00001-of-0000N.gguf`, ...), which
+llama.cpp loads directly, with a manifest of checksums. That workflow also
+checks, tensor by tensor, that the splits hold exactly the model they were
+made from (`.github/scripts/same_gguf.py`). The pinned CPU build of
+llama.cpp is copied into a release of its own by the scrape workflow's plan
+job the first time it is used. Each worker downloads both from these
+releases (about a minute for the model) and verifies the checksums; only if
+a release is missing or damaged does it fall back to the original source at
+the pinned version, and the run is flagged E007. GitHub's cache would not
+do: its 10 GB per repository is smaller than the model, and quantised
+weights barely compress (zstd leaves 89%).
 
-Model: [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) via
-[Ollama](https://ollama.com), CPU only, structured output through Ollama's JSON
-schema `format`. Override with `PLC_MODEL` (e.g. `qwen3.5:9b`), `PLC_NUM_CTX`
-for the context size, `PLC_SEARCH_GAP` for the seconds between search-engine
-requests, `PLC_NO_SEARCH=1` to exercise the no-search-engine fallbacks (URLs
-derived from earlier editions, then model guesses, then link-following) and
-`PLC_NUM_GPU=0` to force CPU inference locally. Each invocation attempts at
-most `PLC_MAX_ITEMS` conference-years, discovery of missing data before
-re-validation of stored data and the least recently attempted first, stops
-starting new ones after `PLC_TIME_BUDGET_MIN` (default 75) minutes, and
-fetches at most six pages per attempt; the rest waits for the next run. This
-keeps every worker far from the job timeout, lets a backlog (a new conference
-in `conferences.json`, a new year) drain over a few weeks, and means
-re-checking this year's conferences can never crowd out next year's calls for
-papers. The model is unloaded between conference-years: its server process
-was seen growing to 13 GB over a long run.
+Model: [Qwen4-35B-A3B](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF)
+(35B parameters, 3B used per token) in Unsloth's 2-bit UD-IQ2_XS
+quantisation, run by [llama.cpp](https://github.com/ggml-org/llama.cpp)'s
+`llama-server`, CPU only, with structured output through its JSON-schema
+`response_format`. The pipeline talks to the server at `PLC_LLM_URL`
+(default `http://localhost:8080`); `PLC_MODEL` is the name recorded with each
+extraction. Other knobs: `PLC_SEARCH_GAP` for the seconds between
+search-engine requests, `PLC_NO_SEARCH=1` to exercise the no-search-engine
+fallbacks (URLs derived from earlier editions, then model guesses, then
+link-following). Each invocation attempts at most `PLC_MAX_ITEMS`
+conference-years, discovery of missing data before re-validation of stored
+data and the least recently attempted first, stops starting new ones after
+`PLC_TIME_BUDGET_MIN` (default 180) minutes, and fetches at most six pages
+per attempt; the rest waits for the next run. This keeps every worker far
+from the job timeout, lets a backlog (a new conference in
+`conferences.json`, a new year) drain over a few weeks, and means
+re-checking this year's conferences can never crowd out next year's calls
+for papers.
+
+Why this model: it was compared with Gemma 4 26B-A4B (Google's 4-bit
+quantisation-aware build) and the previous Qwen3.5-4B. All three pass the
+accuracy harness; Qwen4 wrote the most complete and accurate submission and
+volunteer descriptions on the stored pages (Gemma condensed more but garbled
+rules for joint calls), and on the runner it reads pages about 1.6 times
+faster than Gemma. Larger quantisations of it do not fit: the main weights
+must stay in the runner's page cache.
 
 The workflow runs one worker per conference in parallel (`--conference NAME`,
 `PLC_MAX_ITEMS` 2: this year and next). Workers never touch git; each
@@ -137,21 +156,28 @@ rebuilds the outputs (`pl-conferences regenerate`) and makes the one commit.
 A workflow-level concurrency group keeps two runs from overlapping, so the
 only thing that can race the push is a person pushing during a run, which
 the gather job handles by rebasing and retrying. `PLC_THINK=1`
-enables the model's built-in reasoning; it is off by default because on CPU
-the 4B model thinks for minutes per page and the harness showed no accuracy
-gain.
+enables the model's built-in reasoning; it is off (and the server is started
+with `--reasoning off`) because on a CPU thinking costs minutes per page and
+the harness showed no accuracy gain.
 
-Resources: on the runner the model server takes about 5 GB of RAM at a 16K
-context with `OLLAMA_FLASH_ATTENTION=1` (10 GB without; an 8-bit KV cache
-saves a little more but measurably changed answers on the harness, so it is
-not used), so it fits the 16 GB of a public-repository GitHub runner. That
-runner processes prompts at roughly 20-30 tokens/s and generates at 7
-tokens/s, so a call-for-papers page (up to about 6K tokens after cleaning
-and budgeting: programme, paper lists and committees are dropped first)
-costs 3-5 minutes and a whole conference-year (search, page, link choices, volunteer
-pass) 10-15 minutes; hence one worker per conference in parallel, twice a
-week, each attempting at most two conference-years (up to about 30 minutes
-per worker, against a 330-minute job timeout).
+Resources, measured on runners (16 GB, 4 vCPUs): the model is about 23 GB
+on disk, 12 GiB of main weights and a 10.7 GiB n-gram table. llama.cpp maps
+the files into memory instead of loading them, keeps the main weights in
+the page cache and reads rows of the n-gram table from disk as they are
+needed; the server's own memory stays near 0.9 GB, at least 14 GB stays
+reclaimable, nothing is swapped, and while a page is read the disk reads
+stay under 2 MiB/s with the CPU 99% busy. Weight repacking (llama.cpp's
+default, a faster layout for the CPU) is switched off: the repacked copy is
+memory that cannot be reclaimed, and on this runner it ended in heavy
+swapping. GitHub gives runners different processors: pages are read at 20
+tokens/s on the slower ones and 33 on the faster, and answers written at
+5-6 tokens/s, so a call-for-papers page (up to about 6K tokens after
+cleaning and budgeting: programme, paper lists and committees are dropped
+first) costs 2-5 minutes and a conference-year (search, pages, link
+choices, volunteer pass) about 10-30 minutes. Fetching and verifying the
+model takes each worker 3-5 minutes. Hence one worker per conference in
+parallel, twice a week, two conference-years per track, against a
+330-minute job timeout.
 
 ## Things to know
 
@@ -177,7 +203,7 @@ per worker, against a 330-minute job timeout).
 - A page that lists the same label twice can defeat the model: OOPSLA's
   dates list has two "Author Notification (Round 2)" entries (the second is
   the decision on revised papers) with the revision deadline between them,
-  and the 4B model settles on the wrong one however it is asked. Two rules
+  and a small model settles on the wrong one however it is asked. Two rules
   on the dates settle it instead: a round's notification must precede the
   next round's deadline, and the notification is the first dated entry after
   the author response in the same list (an entry of the same track dated
@@ -197,7 +223,7 @@ per worker, against a 330-minute job timeout).
   the same files (`git pull --rebase -X theirs`); edit `state.json` or a record
   by hand only between runs.
 - Runs are twice a week partly because GitHub evicts caches unused for seven
-  days: a monthly cadence would re-download the model and Ollama every time.
+  days: a monthly cadence would rebuild the program from scratch every time.
 - Renaming a conference or track in `conferences.json` changes the calendar
   UIDs, so subscribers see the events twice; prefer adding a new entry.
 - Maintenance codes: see [MAINTENANCE.md](MAINTENANCE.md); E011 marks a
@@ -205,10 +231,25 @@ per worker, against a 330-minute job timeout).
 
 ## Running locally
 
+The pipeline needs a running `llama-server` with the model. Get the model
+from this repository's release (as the workflow does) or from the hub, and
+a llama.cpp build with Qwen4 support (b12973 or later; Unsloth Studio
+bundles one under `~/.unsloth/llama.cpp`):
+
 ```bash
-ollama pull qwen3.5:4b
+GITHUB_REPOSITORY=JonasAlaif/pl-conferences .github/scripts/fetch_model.sh model-Qwen4-35B-A3B-UD-IQ2_XS ~/models/qwen4
+```
+
+```bash
+llama-server -m ~/models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00008.gguf -c 16384 -np 1 -fa on --no-repack --cache-ram 0 --reasoning off --port 8080
+```
+
+```bash
 cargo run --release -- --conference POPL --year 2026 --dry-run
 ```
+
+Add `--device none -ngl 0 -t 4` to the server to run on the CPU only, as on
+the runner.
 
 `--dry-run` searches, extracts and logs everything but writes nothing.
 Without it the run writes into `conferences/`, `all.ics`, `state.json`,
@@ -225,18 +266,20 @@ cargo run -- fetch https://example.org/cfp         # fetch (with Chrome fallback
 cargo run -- search "POPL 2027 call for papers"    # which search engine answers, and its hits
 cargo run -- sections page.html                    # relevance scores used when a page must be cut
 cargo test                                         # offline tests on saved fixtures
-cargo test --test live -- --ignored --nocapture    # live accuracy harnesses against a local Ollama
+cargo test --test live -- --ignored --nocapture    # live accuracy harnesses against the running llama-server
 ```
 
-The live harness has three parts: `extraction_accuracy` (eleven saved
+The live harness has four parts: `extraction_accuracy` (twelve saved
 call-for-papers and dates pages with known deadlines, submission sites and
 conference dates), `volunteer_accuracy` (four volunteer pages with known
-deadlines and sign-up forms plus a namesake page that must be rejected) and
+deadlines and sign-up forms plus a namesake page that must be rejected),
 `discovery_scenarios` (recorded multi-page situations from a full
 verification of the stored data, run through the production discovery code
 with fetching served from `tests/fixtures/pages/map.json` and no search
 engine: a site named only on a neighbouring page, a rejected page that links
-to the right one, a page that names no site).
+to the right one, a page that names no site) and `hit_ranking` (recorded
+search results, where the official page or the track's own page must come
+first).
 `PLC_RUNS` repeats each case, `PLC_CASE` filters by fixture name. Run it after
 touching the schema, the prompts or the cleaning; a change is kept only if the
 pass count does not drop.
