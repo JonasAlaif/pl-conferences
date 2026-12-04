@@ -262,14 +262,16 @@ jobs:
       - name: Merge results
         run: |
           set -e
-          shopt -s nullglob
           # Each worker wrote only its own conferences/<NAME> directory, so
           # the copies are disjoint; the per-conference-year state entries
-          # are merged newest-attempt-wins by the binary.
-          for d in parts/results-*/; do
-            [ -d "$d/conferences" ] && cp -R "$d/conferences/." conferences/
+          # are merged newest-attempt-wins by the binary. The results are
+          # found wherever they landed: a lone artifact is extracted straight
+          # into parts/, several each into parts/<artifact>/.
+          mkdir -p parts
+          find parts -type d -name conferences -prune | while read -r d; do
+            cp -R "$d/." conferences/
           done
-          states=(parts/results-*/state.json)
+          mapfile -t states < <(find parts -name state.json)
           if [ ${#states[@]} -gt 0 ]; then
             ./target/release/pl-conferences merge-state state.json "${states[@]}"
           else
