@@ -2,19 +2,13 @@
 
 This file is regenerated on every run from `state.json`. Each code marks a fallback path that worked but suggests the primary mechanism needs a look. Codes disappear once the primary path works again.
 
-Last run: 2026-12-04 04:07 UTC
+Last run: 2026-12-04 18:33 UTC
 
 ## E009
 
 The page's TLS certificate was invalid and was ignored. Check whether the conference site moved; the source URL is in the JSON next to the calendar.
 
 - `SPLASH/OOPSLA/2027/volunteer` (last seen 2026-11-23)
-
-## E010
-
-The Ollama registry now serves a different build for the pinned model tag (manifest digest changed). Re-run the accuracy harness (`cargo test --test live -- --ignored`) and update `MODEL_DIGEST` in `.github/workflows/scrape.yml` if results are still good.
-
-- `(workflow)` (last seen 2026-12-04)
 
 ## Recent outcomes
 
