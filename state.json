@@ -1,6 +1,6 @@
 {
-  "last_run": "2026-12-10T18:03:36.896007112Z",
-  "run_count": 54,
+  "last_run": "2026-12-14T19:02:56.059251548Z",
+  "run_count": 55,
   "last_run_codes": [
     "E010"
   ],
@@ -33,13 +33,16 @@
       "note": "re-checking stored page https://conferences.i-cav.org/2027/; 5 candidate link(s) for the call for papers of the CAV track of CAV 2027; looking for the submission site on https://conferences.i-cav.org/2027/cfp/"
     },
     "CAV/CAV/2027/volunteer": {
-      "last_attempt": "2026-11-23T12:11:59.037604009Z",
-      "attempts": 6,
+      "last_attempt": "2026-12-14T19:02:28.474247429Z",
+      "attempts": 7,
       "outcome": "not_found",
-      "consecutive_failures": 6,
-      "backend": "ddg-html",
-      "codes": [],
-      "note": "model found no plausible search hit; trying them in the engine's order; https://www.cavavolunteer.org/cava is not about CAV 2027; https://cavscare.org/champions/ is not about CAV 2027"
+      "consecutive_failures": 7,
+      "backend": "bing",
+      "codes": [
+        "E008",
+        "E009"
+      ],
+      "note": "2 candidate link(s) for the page explaining how students apply to be student volunteers at CAV 2027; trying volunteer link https://conferences.i-cav.org/2027/registration/ from the conference page; trying volunteer link https://conferences.i-cav.org/2027/sponsors/ from the conference page; model found no plausible search hit; trying them in the engine's order; fetch https://cava.com/ failed: GET https://cava.com/: HTTP 403 Forbidden; https://en.wikipedia.org/wiki/Cardiac_allograft_vasculopathy is not about CAV 2027; https://www.cavaf.com/login is not about CAV 2027"
     },
     "ETAPS/ESOP/2026/cfp": {
       "last_attempt": "2026-09-16T02:37:10.270527567Z",
@@ -60,13 +63,15 @@
       "note": "re-checking stored page https://etaps.org/2027/cfp/; 3 candidate link(s) for the call for papers of the ESOP track of ETAPS 2027; looking for the submission site on https://etaps.org/2027/esop; submission site https://esop27.hotcrp.com/ taken from https://etaps.org/2027/esop"
     },
     "ETAPS/ESOP/2027/volunteer": {
-      "last_attempt": "2026-11-23T12:11:52.038100456Z",
-      "attempts": 6,
+      "last_attempt": "2026-12-14T19:02:56.059251548Z",
+      "attempts": 7,
       "outcome": "not_found",
-      "consecutive_failures": 6,
-      "backend": "ddg-html",
-      "codes": [],
-      "note": ""
+      "consecutive_failures": 7,
+      "backend": null,
+      "codes": [
+        "E002"
+      ],
+      "note": "2 candidate link(s) for the page explaining how students apply to be student volunteers at ETAPS 2027; trying volunteer link https://etaps.org/2027/ from the conference page; trying volunteer link https://etaps.org/2027/important-dates from the conference page; 1 candidate link(s) for the page explaining how students apply to be student volunteers at ETAPS 2027; following link https://etaps.org/about/etaps-f; https://etaps.org/about/etaps-f/ is not about ETAPS 2027 (ESOP); search failed for \"ETAPS 2027 student volunteers\": ddg-html: throttled: HTTP 202 (skipping this backend for 900s) | brave: throttled: HTTP 429 (skipping this backend for 900s) | bing: 10 results but none relevant; guessing URLs with the model; guessed URLs: https://etaps.org/2027/conferences/esop, https://www.etaps.org/2027/esop, https://etaps.org/2027, https://www.etaps.org/2027/conferences/esop/cfp, https://esop-conference.org/2027; page budget of 6 used up; not fetching https://etaps.org/2027/conferences/esop/"
     },
     "ETAPS/TACAS/2026/cfp": {
       "last_attempt": "2026-09-17T17:07:10.716790411Z",
@@ -116,13 +121,15 @@
       "note": "re-checking stored page https://icfp27.sigplan.org/; 2 candidate link(s) for the call for papers of the ICFP track of ICFP 2027; looking for the submission site on https://icfp27.sigplan.org/track/icfp-2027-icfp-papers; submission site https://icfp27.hotcrp.com taken from https://icfp27.sigplan.org/track/icfp-2027-icfp-papers"
     },
     "ICFP/ICFP/2027/volunteer": {
-      "last_attempt": "2026-11-23T12:11:53.253772701Z",
-      "attempts": 6,
+      "last_attempt": "2026-12-14T19:02:47.142991520Z",
+      "attempts": 7,
       "outcome": "not_found",
-      "consecutive_failures": 6,
-      "backend": "ddg-html",
-      "codes": [],
-      "note": "3 candidate link(s) for the page explaining how students apply to be student volunteers at ICFP 2027; following link https://icfp27.sigplan.org/profile/martlubbers; following link https://icfp27.sigplan.org/profile/darshalshetty; following link https://icfp27.sigplan.org/signup"
+      "consecutive_failures": 7,
+      "backend": null,
+      "codes": [
+        "E002"
+      ],
+      "note": "2 candidate link(s) for the page explaining how students apply to be student volunteers at ICFP 2027; trying volunteer link https://icfp27.sigplan.org/venue/icfp-2027-venue from the conference page; search failed for \"ICFP 2027 student volunteers\": ddg-html: throttled: HTTP 202 (skipping this backend for 900s) | brave: throttled: HTTP 429 (skipping this backend for 900s) | bing: 10 results but none relevant; no search backend answered; trying URLs derived from earlier editions: https://icfp27.sigplan.org/track/icfp-2027-icfp-volunteers, https://icfp27.sigplan.org/, https://icfp26.sigplan.org/track/icfp-2027-icfp-volunteers, https://icfp26.sigplan.org/; https://icfp26.sigplan.org/ is not about ICFP 2027"
     },
     "LICS/LICS/2026/cfp": {
       "last_attempt": "2026-09-16T12:54:07.626060810Z",
@@ -134,22 +141,24 @@
       "note": "https://lics.siglog.org/ is not about LICS 2026"
     },
     "LICS/LICS/2027/cfp": {
-      "last_attempt": "2026-11-30T13:22:25.027900051Z",
-      "attempts": 21,
+      "last_attempt": "2026-12-14T19:01:39.357451596Z",
+      "attempts": 22,
       "outcome": "ok",
       "consecutive_failures": 0,
       "backend": null,
       "codes": [],
-      "note": "re-checking stored page https://www.conferences-computer.science/lics/2027/; looking for the location on https://www.conferences-computer.science/lics/; validation failed: round 1 author response dates are given but author_response_quote is null; quote the page or set them to null; round 1 notification is given but notification_quote is null; quote the page or set notification to null; round 1 notification 2027-06-21 is before an earlier date 2027-06-24; validation failed again: round 1 author response dates are given but author_response_quote is null; quote the page or set them to null; round 1 notification is given but notification_quote is null; quote the page or set notification to null; round 1 notification 2027-06-21 is before an earlier date 2027-06-24; 3 candidate link(s) for the call for papers of the LICS track of LICS 2027; looking for the submission site on https://www.conferences-computer.science/lics/2027/cfp/LiCS-2027.txt"
+      "note": "re-checking stored page https://www.conferences-computer.science/lics/2027/; looking for the location on https://www.conferences-computer.science/lics/; validation failed: round 1 author response dates are given but author_response_quote is null; quote the page or set them to null; round 1 notification is given but notification_quote is null; quote the page or set notification to null; validation failed again: round 1 author response dates are given but author_response_quote is null; quote the page or set them to null; round 1 notification is given but notification_quote is null; quote the page or set notification to null; 2 candidate link(s) for the call for papers of the LICS track of LICS 2027; looking for the submission site on https://lics.siglog.org/lics27; https://lics.siglog.org/lics27/ has the conference dates but no deadlines yet; looking for the submission site on https://lics.siglog.org/lics27"
     },
     "LICS/LICS/2027/volunteer": {
-      "last_attempt": "2026-11-23T12:11:55.062498110Z",
-      "attempts": 5,
+      "last_attempt": "2026-12-14T19:01:39.357451596Z",
+      "attempts": 6,
       "outcome": "not_found",
-      "consecutive_failures": 5,
-      "backend": "ddg-html",
-      "codes": [],
-      "note": ""
+      "consecutive_failures": 6,
+      "backend": null,
+      "codes": [
+        "E002"
+      ],
+      "note": "2 candidate link(s) for the page explaining how students apply to be student volunteers at LICS 2027; trying volunteer link https://lics.siglog.org/lics27 from the conference page; search failed for \"LICS 2027 student volunteers\": ddg-html: throttled: HTTP 202 (skipping this backend for 900s) | brave: throttled: HTTP 429 (skipping this backend for 900s) | bing: 10 results but none relevant; guessing URLs with the model; guessed URLs: https://lics.rwth-aachen.de/lics2027/, https://lics.siglog.org/lics2027/, https://www.rp-lab.org/lics2027/, https://lics2027.org/, https://www.cs.ox.ac.uk/lics2027/"
     },
     "PLDI/PLDI/2026/cfp": {
       "last_attempt": "2026-09-15T22:53:22.297148035Z",
@@ -179,13 +188,15 @@
       "note": "re-checking stored page https://pldi27.sigplan.org/; validation failed: round 1 author_response_start 2027-02-16 is before an earlier date 2027-04-15; validation failed again: round 1 author_response_start 2027-02-16 is before an earlier date 2027-04-15; stored page yields no deadlines; searching"
     },
     "PLDI/PLDI/2027/volunteer": {
-      "last_attempt": "2026-11-23T12:11:55.305007402Z",
-      "attempts": 6,
+      "last_attempt": "2026-12-14T19:01:22.439693498Z",
+      "attempts": 7,
       "outcome": "not_found",
-      "consecutive_failures": 6,
-      "backend": "ddg-html",
-      "codes": [],
-      "note": ""
+      "consecutive_failures": 7,
+      "backend": null,
+      "codes": [
+        "E002"
+      ],
+      "note": "search failed for \"PLDI 2027 student volunteers\": ddg-html: throttled: HTTP 202 (skipping this backend for 900s) | brave: throttled: HTTP 429 (skipping this backend for 900s) | bing: 10 results but none relevant; no search backend answered; trying URLs derived from earlier editions: https://pldi27.sigplan.org/track/pldi-2027-student-volunteering, https://pldi27.sigplan.org/, https://pldi26.sigplan.org/track/pldi-2027-student-volunteering, https://pldi26.sigplan.org/"
     },
     "POPL/POPL/2026/cfp": {
       "last_attempt": "2026-09-15T22:53:22.297148035Z",
@@ -253,15 +264,15 @@
       "note": "re-checking stored page https://conf.researchr.org/track/splash-2027/splashoopsla2027; validation failed: round 2 notification 2027-07-30 is not the first decision after the author response: between the author response and that date the page lists \"Fri 2 Jul 2027 / Author Notification (Round 2)\". Use that entry's date as the notification (quote it), unless it is not a decision sent to authors"
     },
     "SPLASH/OOPSLA/2027/volunteer": {
-      "last_attempt": "2026-11-23T12:12:29.116804615Z",
-      "attempts": 6,
+      "last_attempt": "2026-12-14T19:02:13.893346387Z",
+      "attempts": 7,
       "outcome": "not_found",
-      "consecutive_failures": 4,
-      "backend": "ddg-html",
+      "consecutive_failures": 5,
+      "backend": null,
       "codes": [
-        "E009"
+        "E002"
       ],
-      "note": "model found no plausible search hit; trying them in the engine's order; https://splashforward.org/student-volunteer-opportunities/ is not about SPLASH 2027 (OOPSLA); https://splashe14.com/volunteers/ is not about SPLASH 2027 (OOPSLA)"
+      "note": "2 candidate link(s) for the page explaining how students apply to be student volunteers at SPLASH 2027; trying volunteer link https://2027.splashcon.org/attending/how-to-splash from the conference page; 2 candidate link(s) for the page explaining how students apply to be student volunteers at SPLASH 2027; following link https://2027.splashcon.org/attending/registration; following link https://2027.splashcon.org/; search failed for \"SPLASH 2027 student volunteers\": ddg-html: throttled: HTTP 202 (skipping this backend for 900s) | brave: throttled: HTTP 429 (skipping this backend for 900s) | bing: 7 results but none relevant; no search backend answered; trying URLs derived from earlier editions: https://2027.splashcon.org/track/splash-issta-2027-student-volunteers, https://2027.splashcon.org/"
     }
   }
 }
